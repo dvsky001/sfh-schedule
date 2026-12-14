@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Расписание отправлений Суйфэньхэ</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.45;
+      color: #1a1a1a;
+      background: #f4f6f8;
+    }
+    main {
+      max-width: 48rem;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+    h1 {
+      font-size: clamp(1.35rem, 2.5vw + 1rem, 1.85rem);
+      font-weight: 650;
+      margin: 0 0 1.25rem;
+      letter-spacing: -0.02em;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      background: #fff;
+      border: 1px solid #e2e6ea;
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 22rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #e8ecef;
+      vertical-align: top;
+    }
+    th {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #3d4650;
+      background: #f8fafb;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    td.empty {
+      text-align: center;
+      color: #5c6770;
+      padding: 1.5rem 1rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Расписание отправлений Суйфэньхэ</h1>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Партия</th>
+            <th>Дата отправки</th>
+            <th>Дата прибытия</th>
+          </tr>
+        </thead>
+        <tbody id="schedule">
+          <tr>
+            <td class="empty" colspan="3">Расписание скоро появится</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var tbody = document.getElementById("schedule");
+
+      function showMessage(text) {
+        var tr = document.createElement("tr");
+        var td = document.createElement("td");
+        td.colSpan = 3;
+        td.className = "empty";
+        td.textContent = text;
+        tr.appendChild(td);
+        tbody.replaceChildren(tr);
+      }
+
+      function cell(value) {
+        var td = document.createElement("td");
+        td.textContent = value == null ? "" : String(value);
+        return td;
+      }
+
+      fetch("data.json")
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+          }
+          return response.json();
+        })
+        .then(function (rows) {
+          if (!Array.isArray(rows) || rows.length === 0) {
+            showMessage("Расписание скоро появится");
+            return;
+          }
+          var fragment = document.createDocumentFragment();
+          rows.forEach(function (row) {
+            var tr = document.createElement("tr");
+            tr.appendChild(cell(row && row.party));
+            tr.appendChild(cell(row && row.departure));
+            tr.appendChild(cell(row && row.arrival));
+            fragment.appendChild(tr);
+          });
+          tbody.replaceChildren(fragment);
+        })
+        .catch(function () {
+          showMessage("Не удалось загрузить расписание");
+        });
+    })();
+  </script>
+</body>
+</html>
